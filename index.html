@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="小司机红绿灯">
+  <meta name="theme-color" content="#7ec8f8">
+  <title>小司机红绿灯模拟器</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scene" id="scene">
+    <!-- Decorative Cute Cartoon Sky -->
+    <div class="sky-decor" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+    </div>
+
+    <!-- Discreet Top-Right Corner Controls -->
+    <div class="corner-controls">
+      <button
+        type="button"
+        id="quick-mute-btn"
+        class="corner-btn"
+        aria-label="声音开关"
+        title="声音开关"
+      >
+        <span id="quick-mute-icon">🔊</span>
+      </button>
+      <button
+        type="button"
+        id="settings-btn"
+        class="corner-btn settings-btn"
+        aria-label="家长设置"
+        title="家长设置"
+      >
+        <svg class="hold-ring" viewBox="0 0 44 44" aria-hidden="true">
+          <circle class="hold-ring-track" cx="22" cy="22" r="19"></circle>
+          <circle class="hold-ring-progress" id="hold-ring-progress" cx="22" cy="22" r="19"></circle>
+        </svg>
+        <span class="gear-icon">⚙️</span>
+      </button>
+      <div class="hold-tip" id="hold-tip" role="status" aria-live="polite">长按 1.2 秒打开家长设置</div>
+    </div>
+
+    <!-- Top Kid-Friendly Status Pill -->
+    <header class="status-banner" id="status-banner">
+      <span class="banner-emoji" id="banner-emoji" aria-hidden="true">🚗</span>
+      <span class="banner-text" id="banner-text">直行绿灯亮啦，小司机出发！</span>
+      <span class="paused-badge" id="paused-badge" hidden>已暂停</span>
+    </header>
+
+    <!-- Main Traffic Light Stage -->
+    <main class="stage">
+      <div class="assembly-wrap">
+        <div class="traffic-assembly" id="traffic-assembly">
+          <!-- Left-Turn Arrow Wing -->
+          <section class="wing wing-left" aria-label="左转信号灯">
+            <div class="wing-label">左转</div>
+            <div class="lamp-slot">
+              <div class="lamp-hood" aria-hidden="true"></div>
+              <div class="lamp lamp-arrow" id="left-lamp">
+                <svg class="arrow-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  <path
+                    d="M66 20 L30 50 L66 80 L66 61 L82 61 Q86 61 86 57 L86 43 Q86 39 82 39 L66 39 Z"
+                    fill="currentColor"
+                    stroke="currentColor"
+                    stroke-width="6"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div class="led-box led-box-wing" id="left-led">
+              <span class="led-digits" id="left-digits">25</span>
+            </div>
+          </section>
+
+          <!-- Left Connector Arm -->
+          <div class="connector connector-left" aria-hidden="true">
+            <div class="connector-bolt"></div>
+            <div class="connector-bolt"></div>
+          </div>
+
+          <!-- Center Main 3-Light Tower -->
+          <section class="main-tower" aria-label="主信号灯">
+            <div class="tower-cap" aria-hidden="true"></div>
+
+            <div class="led-box led-box-main" id="main-led">
+              <span class="led-digits" id="main-digits">20</span>
+            </div>
+
+            <div class="main-lamps">
+              <div class="lamp-slot">
+                <div class="lamp-hood" aria-hidden="true"></div>
+                <div class="lamp lamp-circle lamp-red" id="main-lamp-red" data-lit="false" aria-label="红灯"></div>
+              </div>
+              <div class="lamp-slot">
+                <div class="lamp-hood" aria-hidden="true"></div>
+                <div class="lamp lamp-circle lamp-yellow" id="main-lamp-yellow" data-lit="false" aria-label="黄灯"></div>
+              </div>
+              <div class="lamp-slot">
+                <div class="lamp-hood" aria-hidden="true"></div>
+                <div class="lamp lamp-circle lamp-green" id="main-lamp-green" data-lit="false" aria-label="绿灯"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Connector Arm -->
+          <div class="connector connector-right" aria-hidden="true">
+            <div class="connector-bolt"></div>
+            <div class="connector-bolt"></div>
+          </div>
+
+          <!-- Right-Turn Arrow Wing -->
+          <section class="wing wing-right" aria-label="右转信号灯">
+            <div class="wing-label">右转</div>
+            <div class="lamp-slot">
+              <div class="lamp-hood" aria-hidden="true"></div>
+              <div class="lamp lamp-arrow" id="right-lamp">
+                <svg class="arrow-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  <path
+                    d="M34 20 L70 50 L34 80 L34 61 L18 61 Q14 61 14 57 L14 43 Q14 39 18 39 L34 39 Z"
+                    fill="currentColor"
+                    stroke="currentColor"
+                    stroke-width="6"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div class="led-box led-box-wing" id="right-led">
+              <span class="led-digits led-text" id="right-digits">常绿</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Cute Mounting Pole -->
+        <div class="pole-wrap" aria-hidden="true">
+          <div class="pole-collar"></div>
+          <div class="pole-shaft"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Cartoon Road & Grass Horizon -->
+    <footer class="ground" aria-hidden="true">
+      <div class="grass-strip"></div>
+      <div class="road-strip">
+        <div class="road-lines"></div>
+      </div>
+    </footer>
+
+    <!-- Friendly First-Tap Audio & WakeLock Unlock Overlay -->
+    <div class="start-overlay" id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <div class="start-card">
+        <div class="start-badge" aria-hidden="true">🚦</div>
+        <h1 class="start-title" id="start-title">小司机红绿灯</h1>
+        <p class="start-desc">大号卡通灯箱 + 倒计时 + 中文语音提示<br>点一下就能开启声音和屏幕常亮哦！</p>
+        <button type="button" class="btn-primary btn-start-sound" id="start-sound-btn">
+          🚗 开始出发（开启语音和音效）
+        </button>
+        <button type="button" class="btn-secondary btn-start-silent" id="start-silent-btn">
+          🔇 静音直接开始
+        </button>
+        <p class="start-hint">右上角 ⚙️ 可随时打开家长控制面板</p>
+      </div>
+    </div>
+
+    <!-- Hidden Parent Control Drawer -->
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+    <aside class="parent-drawer" id="parent-drawer" aria-label="家长控制面板" aria-hidden="true">
+      <div class="drawer-header">
+        <div>
+          <h2 class="drawer-title">⚙️ 家长控制面板</h2>
+          <p class="drawer-sub" id="cycle-summary">当前周期：红 30s · 绿 20s · 黄 5s</p>
+        </div>
+        <button type="button" class="drawer-close" id="drawer-close-btn" aria-label="关闭设置">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Playback Controls -->
+        <section class="panel-card">
+          <h3 class="card-title">播放控制</h3>
+          <div class="btn-row">
+            <button type="button" class="ctrl-btn ctrl-accent" id="pause-btn">⏸ 暂停计时</button>
+            <button type="button" class="ctrl-btn" id="restart-btn">🔄 重新开始</button>
+            <button type="button" class="ctrl-btn" id="yellow-flash-btn">✨ 黄灯闪烁</button>
+          </div>
+        </section>
+
+        <!-- Manual Override -->
+        <section class="panel-card">
+          <div class="card-head-row">
+            <h3 class="card-title">家长手动切灯（陪玩切换）</h3>
+            <button type="button" class="link-btn" id="resume-auto-btn" hidden>恢复自动循环</button>
+          </div>
+          <div class="manual-grid">
+            <button type="button" class="manual-btn" data-manual="MAIN_GREEN">🟢 直行绿灯</button>
+            <button type="button" class="manual-btn" data-manual="MAIN_YELLOW">🟡 主灯黄灯</button>
+            <button type="button" class="manual-btn" data-manual="LEFT_GREEN">⬅️ 左转绿灯</button>
+            <button type="button" class="manual-btn" data-manual="ALL_RED">🔴 全部红灯</button>
+          </div>
+        </section>
+
+        <!-- Duration Settings -->
+        <section class="panel-card">
+          <div class="card-head-row">
+            <h3 class="card-title">灯色时长设置（秒）</h3>
+            <button type="button" class="link-btn" id="reset-durations-btn">恢复默认 30/20/5</button>
+          </div>
+          <div class="stepper-list">
+            <div class="stepper-row">
+              <span class="stepper-label"><i class="dot dot-red"></i>红灯时长</span>
+              <div class="stepper-ctrl">
+                <button type="button" class="step-btn" data-dur="redSec" data-delta="-1" aria-label="减少红灯时长">−</button>
+                <span class="step-val" id="val-redSec">30s</span>
+                <button type="button" class="step-btn" data-dur="redSec" data-delta="1" aria-label="增加红灯时长">+</button>
+              </div>
+            </div>
+            <div class="stepper-row">
+              <span class="stepper-label"><i class="dot dot-green"></i>绿灯时长</span>
+              <div class="stepper-ctrl">
+                <button type="button" class="step-btn" data-dur="greenSec" data-delta="-1" aria-label="减少绿灯时长">−</button>
+                <span class="step-val" id="val-greenSec">20s</span>
+                <button type="button" class="step-btn" data-dur="greenSec" data-delta="1" aria-label="增加绿灯时长">+</button>
+              </div>
+            </div>
+            <div class="stepper-row">
+              <span class="stepper-label"><i class="dot dot-yellow"></i>黄灯时长</span>
+              <div class="stepper-ctrl">
+                <button type="button" class="step-btn" data-dur="yellowSec" data-delta="-1" aria-label="减少黄灯时长">−</button>
+                <span class="step-val" id="val-yellowSec">5s</span>
+                <button type="button" class="step-btn" data-dur="yellowSec" data-delta="1" aria-label="增加黄灯时长">+</button>
+              </div>
+            </div>
+          </div>
+          <p class="panel-note warn-note" id="red-adjusted-note" hidden></p>
+        </section>
+
+        <!-- Right-Turn Rule -->
+        <section class="panel-card">
+          <h3 class="card-title">右转箭头规则</h3>
+          <div class="segmented" role="group" aria-label="右转箭头规则">
+            <button type="button" class="seg-btn active" data-right-mode="always_green">➡️ 右转常绿</button>
+            <button type="button" class="seg-btn" data-right-mode="sync_main">🔄 随主灯同步</button>
+          </div>
+        </section>
+
+        <!-- Sound & Safety Switches -->
+        <section class="panel-card">
+          <h3 class="card-title">声音与防误触</h3>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span>🗣️ 中文语音播报</span>
+              <input type="checkbox" id="toggle-voice" checked>
+            </label>
+            <label class="toggle-row">
+              <span>🔔 最后 3 秒倒计时音效</span>
+              <input type="checkbox" id="toggle-sfx" checked>
+            </label>
+            <label class="toggle-row">
+              <span>🔒 防误触锁（长按 ⚙️ 1.2 秒进入）</span>
+              <input type="checkbox" id="toggle-child-lock">
+            </label>
+          </div>
+        </section>
+
+        <!-- Device Status & iPad Tip -->
+        <section class="panel-card panel-tip">
+          <div class="wake-row">
+            <span>📱 屏幕防息屏</span>
+            <span class="wake-status" id="wake-status">等待激活</span>
+          </div>
+          <p class="tip-text">
+            💡 <strong>iPad 全屏小技巧</strong>：在 Safari 点右上角「分享」图标 → 选择「添加到主屏幕」，就能像独立 App 一样全屏显示没有地址栏啦！
+          </p>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "小司机红绿灯模拟器",
+  "short_name": "红绿灯",
+  "description": "给小朋友在家开车用的卡通红绿灯模拟器（含左转右转箭头、倒计时和中文语音）",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#72c6f7",
+  "theme_color": "#72c6f7",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
